@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Arena</title>
+
+<style>
+:root{
+ --bg:#ffffff;
+ --fg:#111;
+ --card:#f9f9f9;
+ --primary:#7c3aed;
+ --border:#ddd;
+}
+.dark{
+ --bg:#0f0f0f;
+ --fg:#f5f5f5;
+ --card:#1e1e1e;
+ --primary:#a78bfa;
+ --border:#333;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--fg);
+ min-height:100vh;
+}
+header{
+ text-align:center;
+ padding:30px;
+}
+button{
+ padding:10px 20px;
+ border:none;
+ border-radius:10px;
+ background:var(--primary);
+ color:white;
+ cursor:pointer;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:20px;
+ padding:30px;
+}
+.card{
+ background:var(--card);
+ padding:25px;
+ border-radius:15px;
+ border:1px solid var(--border);
+ text-align:center;
+ cursor:pointer;
+ transition:.3s;
+}
+.card:hover{transform:scale(1.05)}
+.game{
+ display:none;
+ text-align:center;
+ padding:40px;
+}
+.active{display:block}
+input{
+ padding:10px;
+ border-radius:8px;
+ border:1px solid var(--border);
+ margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 Game Arena</h1>
+<p>Pilih game dan uji kemampuanmu</p>
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+</header>
+
+<!-- MENU -->
+<div id="menu" class="grid active">
+<div class="card" onclick="startGame('reaction')">⚡ Reaction Test</div>
+<div class="card" onclick="startGame('memory')">🧠 Memory Game</div>
+<div class="card" onclick="startGame('speed')">🖱 Speed Click</div>
+<div class="card" onclick="startGame('math')">🧮 Math Challenge</div>
+<div class="card" onclick="startGame('english')">📘 English Game</div>
+</div>
+
+<!-- REACTION -->
+<div id="reaction" class="game">
+<h2>Reaction Test</h2>
+<p id="reactText">Tunggu warna hijau...</p>
+<button id="reactBtn" onclick="reactClick()">Klik</button>
+<br><br>
+<button onclick="back()">⬅ Menu</button>
+</div>
+
+<!-- MEMORY -->
+<div id="memory" class="game">
+<h2>Memory Game</h2>
+<p id="memText"></p>
+<input id="memInput" placeholder="Masukkan angka">
+<br><br>
+<button onclick="checkMemory()">Cek</button>
+<button onclick="back()">⬅ Menu</button>
+</div>
+
+<!-- SPEED -->
+<div id="speed" class="game">
+<h2>Speed Click</h2>
+<p>Waktu: <span id="time">10</span> | Skor: <span id="score">0</span></p>
+<button onclick="clickSpeed()">Klik Cepat!</button>
+<br><br>
+<button onclick="back()">⬅ Menu</button>
+</div>
+
+<!-- MATH -->
+<div id="math" class="game">
+<h2>Math Challenge</h2>
+<p id="mathQ"></p>
+<input id="mathA" placeholder="Jawaban">
+<br><br>
+<button onclick="checkMath()">Jawab</button>
+<button onclick="back()">⬅ Menu</button>
+</div>
+
+<!-- ENGLISH -->
+<div id="english" class="game">
+<h2>English Word Game</h2>
+<p id="word"></p>
+<input id="wordInput" placeholder="Susun kata">
+<br><br>
+<button onclick="checkWord()">Cek</button>
+<button onclick="back()">⬅ Menu</button>
+</div>
+
+<script>
+/* ===== DARK MODE ===== */
+function toggleDark(){
+ document.body.classList.toggle("dark");
+}
+
+/* ===== NAV ===== */
+function startGame(id){
+ document.getElementById("menu").classList.remove("active");
+ document.getElementById(id).classList.add("active");
+ if(id==="reaction") startReaction();
+ if(id==="memory") startMemory();
+ if(id==="speed") startSpeed();
+ if(id==="math") startMath();
+ if(id==="english") startEnglish();
+}
+function back(){
+ document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));
+ document.getElementById("menu").classList.add("active");
+}
+
+/* ===== REACTION GAME ===== */
+let canClick=false,startTime;
+function startReaction(){
+ const btn=document.getElementById("reactBtn");
+ const text=document.getElementById("reactText");
+ btn.style.background="gray";
+ canClick=false;
+ setTimeout(()=>{
+  btn.style.background="green";
+  text.textContent="KLIK SEKARANG!";
+  canClick=true;
+  startTime=Date.now();
+ },Math.random()*3000+1000);
+}
+function reactClick(){
+ if(!canClick) return alert("Terlalu cepat!");
+ alert("Waktu reaksi: "+(Date.now()-startTime)+" ms");
+}
+
+/* ===== MEMORY ===== */
+let memoryNumber;
+function startMemory(){
+ memoryNumber=Math.floor(Math.random()*900)+100;
+ document.getElementById("memText").textContent="Ingat angka: "+memoryNumber;
+ setTimeout(()=>document.getElementById("memText").textContent="Masukkan angka!",2000);
+}
+function checkMemory(){
+ const val=document.getElementById("memInput").value;
+ alert(val==memoryNumber?"Benar!":"Salah!");
+}
+
+/* ===== SPEED CLICK ===== */
+let score=0,time=10,interval;
+function startSpeed(){
+ score=0;time=10;
+ document.getElementById("score").textContent=0;
+ document.getElementById("time").textContent=10;
+ clearInterval(interval);
+ interval=setInterval(()=>{
+  time--;
+  document.getElementById("time").textContent=time;
+  if(time<=0){
+   clearInterval(interval);
+   alert("Skor akhir: "+score);
+  }
+ },1000);
+}
+function clickSpeed(){
+ if(time>0){
+  score++;
+  document.getElementById("score").textContent=score;
+ }
+}
+
+/* ===== MATH ===== */
+let a,b;
+function startMath(){
+ a=Math.floor(Math.random()*10);
+ b=Math.floor(Math.random()*10);
+ document.getElementById("mathQ").textContent=`${a} + ${b} = ?`;
+}
+function checkMath(){
+ const ans=document.getElementById("mathA").value;
+ alert(ans==a+b?"Benar!":"Salah!");
+ startMath();
+}
+
+/* ===== ENGLISH ===== */
+let words=["apple","brain","mouse","game"];
+let current;
+function startEnglish(){
+ current=words[Math.floor(Math.random()*words.length)];
+ document.getElementById("word").textContent=current.split('').sort(()=>0.5-Math.random()).join('');
+}
+function checkWord(){
+ const val=document.getElementById("wordInput").value;
+ alert(val===current?"Benar!":"Salah!");
+ startEnglish();
+}
+</script>
+
+</body>
+</html>
